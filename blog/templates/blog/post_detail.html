@@ -1,0 +1,110 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ post.title }} - Django Blog{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .post-detail-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .post-detail-header {
+        text-align: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 20px;
+    }
+    
+    .post-detail-title {
+        font-size: 32px;
+        color: #333;
+        margin-bottom: 15px;
+    }
+    
+    .post-detail-meta {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .post-detail-meta strong {
+        color: #333;
+    }
+    
+    .post-detail-image {
+        width: 100%;
+        max-height: 500px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .post-detail-content {
+        font-size: 16px;
+        line-height: 1.8;
+        color: #333;
+        margin-bottom: 30px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    
+    .post-detail-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid #ddd;
+    }
+    
+    .post-detail-actions .btn {
+        padding: 12px 25px;
+        font-size: 14px;
+    }
+    
+    .back-link {
+        margin-bottom: 20px;
+    }
+    
+    .back-link a {
+        color: #667eea;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="post-detail-container">
+    <div class="back-link">
+        <a href="{% url 'index' %}">← Back to Blog Posts</a>
+    </div>
+    
+    <div class="post-detail-header">
+        <h1 class="post-detail-title">{{ post.title }}</h1>
+        <div class="post-detail-meta">
+            <p>
+                <strong>Author:</strong> {{ post.author }} | 
+                <strong>Published:</strong> {{ post.created_date|date:"F d, Y \a\t g:i A" }}
+                {% if post.updated_date != post.created_date %}
+                    | <strong>Updated:</strong> {{ post.updated_date|date:"F d, Y \a\t g:i A" }}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    
+    {% if post.image %}
+    <img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-detail-image">
+    {% endif %}
+    
+    <div class="post-detail-content">
+{{ post.content }}
+    </div>
+    
+    <div class="post-detail-actions">
+        <a href="{% url 'edit' post.pk %}" class="btn btn-warning">✏️ Edit Post</a>
+        <a href="{% url 'delete' post.pk %}" class="btn btn-danger">🗑️ Delete Post</a>
+        <a href="{% url 'index' %}" class="btn btn-secondary">📑 All Posts</a>
+    </div>
+</div>
+{% endblock %}

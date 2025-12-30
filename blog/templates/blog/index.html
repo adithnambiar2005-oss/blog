@@ -1,0 +1,135 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Blog Posts - Django Blog{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .add-post-btn {
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .posts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    
+    .post-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: #f9f9f9;
+    }
+    
+    .post-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .post-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background-color: #e9ecef;
+    }
+    
+    .post-content {
+        padding: 15px;
+    }
+    
+    .post-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    
+    .post-meta {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .post-excerpt {
+        font-size: 13px;
+        color: #555;
+        line-height: 1.5;
+        margin-bottom: 12px;
+        max-height: 60px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .post-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+    }
+    
+    .post-actions .btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 12px;
+        font-size: 12px;
+        margin: 0;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+    }
+    
+    .empty-state-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="add-post-btn">
+    <a href="{% url 'create' %}" class="btn btn-primary">+ Add New Blog Post</a>
+</div>
+
+{% if posts %}
+    <div class="posts-grid">
+        {% for post in posts %}
+        <div class="post-card">
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-image">
+            {% else %}
+                <div class="post-image" style="display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 48px;">
+                    📝
+                </div>
+            {% endif %}
+            
+            <div class="post-content">
+                <div class="post-title">{{ post.title }}</div>
+                <div class="post-meta">
+                    <strong>By:</strong> {{ post.author }} | 
+                    <strong>Published:</strong> {{ post.created_date|date:"M d, Y" }}
+                </div>
+                <div class="post-excerpt">{{ post.content|truncatewords:20 }}</div>
+                
+                <div class="post-actions">
+                    <a href="{% url 'detail' post.pk %}" class="btn btn-primary">View</a>
+                    <a href="{% url 'edit' post.pk %}" class="btn btn-warning">Edit</a>
+                    <a href="{% url 'delete' post.pk %}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📚</div>
+        <h2>No blog posts yet!</h2>
+        <p>Get started by creating your first blog post.</p>
+        <br>
+        <a href="{% url 'create' %}" class="btn btn-primary">Create First Post</a>
+    </div>
+{% endif %}
+{% endblock %}
